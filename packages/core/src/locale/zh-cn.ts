@@ -28,6 +28,7 @@ export const zhCN: Locale = {
     dark: '深色',
     system: '系统',
     selected: '已选中',
+    copyCommand: '复制命令',
   },
 
   notFound: {
@@ -103,7 +104,10 @@ export const zhCN: Locale = {
     toastCopyLinkFailed: '复制链接失败',
     exportAsHtml: '导出为 HTML',
     exportAsPdf: '导出为 PDF',
+    exportAsPptx: '导出为 PPTX',
     pdfExportFailed: 'PDF 导出失败',
+    pptxExportFailed: 'PPTX 导出失败',
+    pptxPluginMissing: 'PPTX 导出需安装 slide-to-pptx 插件',
     pdfExportSafariUnsupported:
       '导出 PDF 目前不支持 Safari 设备，请尝试使用基于 Chromium 的浏览器替代。',
     present: '演示',
@@ -340,6 +344,15 @@ export const zhCN: Locale = {
     title: '导出 PDF',
     processing: '正在处理第 {current} / {total} 页',
     printing: '正在打开打印对话框…',
+    done: '完成',
+  },
+
+  pptxToast: {
+    title: '正在导出 PPTX',
+    loading: '加载幻灯片…',
+    rendering: '渲染第 {current} / {total} 页',
+    building: '生成 pptx…',
+    postprocessing: '收尾中…',
     done: '完成',
   },
 

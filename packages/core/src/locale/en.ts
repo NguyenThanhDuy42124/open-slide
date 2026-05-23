@@ -28,6 +28,7 @@ export const en: Locale = {
     dark: 'Dark',
     system: 'System',
     selected: 'Selected',
+    copyCommand: 'Copy command',
   },
 
   notFound: {
@@ -104,7 +105,10 @@ export const en: Locale = {
     toastCopyLinkFailed: 'Failed to copy link',
     exportAsHtml: 'Export as HTML',
     exportAsPdf: 'Export as PDF',
+    exportAsPptx: 'Export as PPTX',
     pdfExportFailed: 'PDF export failed',
+    pptxExportFailed: 'PPTX export failed',
+    pptxPluginMissing: 'PPTX export needs the slide-to-pptx plugin',
     pdfExportSafariUnsupported:
       'Export as PDF is not supported on Safari. Please try a Chromium-based browser instead.',
     present: 'Present',
@@ -341,6 +345,15 @@ export const en: Locale = {
     title: 'Exporting PDF',
     processing: 'Processing page {current} of {total}',
     printing: 'Opening print dialog…',
+    done: 'Done',
+  },
+
+  pptxToast: {
+    title: 'Exporting PPTX',
+    loading: 'Loading slide…',
+    rendering: 'Rendering page {current} of {total}',
+    building: 'Building pptx…',
+    postprocessing: 'Finalizing…',
     done: 'Done',
   },
 

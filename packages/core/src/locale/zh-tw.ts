@@ -28,6 +28,7 @@ export const zhTW: Locale = {
     dark: '深色',
     system: '系統',
     selected: '已選取',
+    copyCommand: '複製指令',
   },
 
   notFound: {
@@ -103,7 +104,10 @@ export const zhTW: Locale = {
     toastCopyLinkFailed: '複製連結失敗',
     exportAsHtml: '匯出為 HTML',
     exportAsPdf: '匯出為 PDF',
+    exportAsPptx: '匯出為 PPTX',
     pdfExportFailed: 'PDF 匯出失敗',
+    pptxExportFailed: 'PPTX 匯出失敗',
+    pptxPluginMissing: 'PPTX 匯出需要安裝 slide-to-pptx 套件',
     pdfExportSafariUnsupported:
       '匯出 PDF 目前不支援 Safari 裝置，請嘗試用 Chromium 基底瀏覽器替代。',
     present: '簡報',
@@ -340,6 +344,15 @@ export const zhTW: Locale = {
     title: '匯出 PDF',
     processing: '處理第 {current} / {total} 頁',
     printing: '正在開啟列印對話框…',
+    done: '完成',
+  },
+
+  pptxToast: {
+    title: '正在匯出 PPTX',
+    loading: '載入投影片…',
+    rendering: '渲染第 {current} / {total} 頁',
+    building: '產生 pptx…',
+    postprocessing: '收尾中…',
     done: '完成',
   },
 

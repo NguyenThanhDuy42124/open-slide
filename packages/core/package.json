@@ -63,6 +63,11 @@
   "publishConfig": {
     "access": "public"
   },
+  "peerDependenciesMeta": {
+    "@helping-ai-workflow/slide-to-pptx": {
+      "optional": true
+    }
+  },
   "dependencies": {
     "@babel/parser": "^7.29.2",
     "@babel/types": "^7.29.0",

@@ -47,10 +47,13 @@ import { ClickNavZones } from '../components/click-nav-zones';
 import { NotesDrawer } from '../components/notes-drawer';
 import { PdfProgressToast } from '../components/pdf-progress-toast';
 import { openPresenterWindow, Player } from '../components/player';
+import { PptxPluginMissingToast } from '../components/pptx-plugin-missing-toast';
+import { PptxProgressToast } from '../components/pptx-progress-toast';
 import { SlideCanvas } from '../components/slide-canvas';
 import { type ThumbnailActions, ThumbnailRail } from '../components/thumbnail-rail';
 import { exportSlideAsHtml } from '../lib/export-html';
 import { exportSlideAsPdf, isSafari } from '../lib/export-pdf';
+import { exportSlideAsPptx } from '../lib/export-pptx';
 import { remapNotesSessionCacheAfterReorder } from '../lib/inspector/use-notes';
 import { SlidePageProvider } from '../lib/page-context';
 import type { SlideModule } from '../lib/sdk';
@@ -495,6 +498,63 @@ export function Slide() {
                     >
                       <FileText />
                       {t.slide.exportAsPdf}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={exporting}
+                      onSelect={async () => {
+                        if (!slide || exporting) return;
+                        setExporting(true);
+                        // Suffix with a high-resolution timestamp so two
+                        // rapid clicks (before React re-renders to disable
+                        // the dropdown item) produce distinct toast ids
+                        // instead of stomping each other's state.
+                        const session = `${slideId}-${Date.now()}`;
+                        const progressToastId = `pptx-export-${session}`;
+                        const errorToastId = `pptx-export-${session}-error`;
+                        let progressShown = false;
+                        try {
+                          await exportSlideAsPptx(slideId, {
+                            onProgress: (p) => {
+                              toast.custom(() => <PptxProgressToast progress={p} />, {
+                                id: progressToastId,
+                                duration: Infinity,
+                              });
+                              progressShown = true;
+                            },
+                            onPluginMissing: ({ command }) => {
+                              toast.custom(
+                                () => (
+                                  <PptxPluginMissingToast
+                                    command={command}
+                                    toastId={errorToastId}
+                                  />
+                                ),
+                                {
+                                  id: errorToastId,
+                                  duration: 12000,
+                                  style: { width: 'auto', maxWidth: '720px' },
+                                },
+                              );
+                            },
+                          });
+                        } catch (err) {
+                          console.error('[open-slide] pptx export failed', err);
+                          if (progressShown) {
+                            toast.dismiss(progressToastId);
+                            progressShown = false;
+                          }
+                          toast.error(t.slide.pptxExportFailed, {
+                            id: errorToastId,
+                            duration: 4000,
+                          });
+                        } finally {
+                          setExporting(false);
+                          if (progressShown) toast.dismiss(progressToastId);
+                        }
+                      }}
+                    >
+                      <FileText />
+                      {t.slide.exportAsPptx}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

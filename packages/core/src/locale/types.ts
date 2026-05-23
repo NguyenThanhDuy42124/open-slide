@@ -28,6 +28,7 @@ export type Locale = {
     dark: string;
     system: string;
     selected: string;
+    copyCommand: string;
   };
 
   notFound: {
@@ -106,8 +107,11 @@ export type Locale = {
     toastCopyLinkFailed: string;
     exportAsHtml: string;
     exportAsPdf: string;
+    exportAsPptx: string;
     pdfExportFailed: string;
     pdfExportSafariUnsupported: string;
+    pptxExportFailed: string;
+    pptxPluginMissing: string;
     present: string;
     presentMenuAria: string;
     presentInWindow: string;
@@ -364,6 +368,16 @@ export type Locale = {
     /** template: "Processing page {current} of {total}" */
     processing: string;
     printing: string;
+    done: string;
+  };
+
+  pptxToast: {
+    title: string;
+    loading: string;
+    /** template: "Rendering page {current} of {total}" */
+    rendering: string;
+    building: string;
+    postprocessing: string;
     done: string;
   };
 

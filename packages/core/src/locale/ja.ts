@@ -28,6 +28,7 @@ export const ja: Locale = {
     dark: 'ダーク',
     system: 'システム',
     selected: '選択中',
+    copyCommand: 'コマンドをコピー',
   },
 
   notFound: {
@@ -104,7 +105,10 @@ export const ja: Locale = {
     toastCopyLinkFailed: 'リンクのコピーに失敗しました',
     exportAsHtml: 'HTML として書き出し',
     exportAsPdf: 'PDF として書き出し',
+    exportAsPptx: 'PPTX としてエクスポート',
     pdfExportFailed: 'PDF の書き出しに失敗しました',
+    pptxExportFailed: 'PPTX エクスポートに失敗しました',
+    pptxPluginMissing: 'PPTX エクスポートには slide-to-pptx プラグインが必要です',
     pdfExportSafariUnsupported:
       'PDF の書き出しは現在 Safari では対応していません。Chromium ベースのブラウザでお試しください。',
     present: '発表',
@@ -345,6 +349,15 @@ export const ja: Locale = {
     title: 'PDF を書き出し中',
     processing: 'ページ {current} / {total} を処理中',
     printing: '印刷ダイアログを開いています…',
+    done: '完了',
+  },
+
+  pptxToast: {
+    title: 'PPTX をエクスポート中',
+    loading: 'スライドを読み込み中…',
+    rendering: 'ページ {current} / {total} をレンダリング中',
+    building: 'pptx を生成中…',
+    postprocessing: '仕上げ中…',
     done: '完了',
   },
 
