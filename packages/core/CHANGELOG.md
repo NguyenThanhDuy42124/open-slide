@@ -1,5 +1,11 @@
 # @open-slide/core
 
+## 1.7.1
+
+### Patch Changes
+
+- [#160](https://github.com/1weiho/open-slide/pull/160) [`608ce61`](https://github.com/1weiho/open-slide/commit/608ce6134e8019a9c5e28c68b8f7458f41c0bb50) Thanks [@1weiho](https://github.com/1weiho)! - Fix invalid YAML in the create-theme skill frontmatter so it loads correctly.
+
 ## 1.7.0
 
 ### Minor Changes
