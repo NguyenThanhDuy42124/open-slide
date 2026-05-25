@@ -134,10 +134,11 @@ export function themesPlugin(opts: ThemesPluginOptions): Plugin {
       return generateThemesModule(themes, isDev);
     },
     configureServer(server) {
-      const isThemeFile = (p: string) => {
-        const rel = path.relative(themesRoot, p);
+      const isThemeFile = (rawPath: string) => {
+        const p = normalizePath(rawPath);
+        const rel = normalizePath(path.relative(themesRoot, p));
         if (rel.startsWith('..') || path.isAbsolute(rel)) return false;
-        if (rel.includes(path.sep)) return false;
+        if (rel.includes('/')) return false;
         return /\.(md|demo\.(tsx|jsx|ts|js))$/.test(rel);
       };
 

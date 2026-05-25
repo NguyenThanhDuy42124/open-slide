@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { Plugin, ViteDevServer } from 'vite';
+import { normalizePath, type Plugin, type ViteDevServer } from 'vite';
 
 const SLIDE_ID_RE = /^[a-z0-9_-]+$/i;
 const TEXT_SNIPPET_MAX = 120;
@@ -106,7 +106,7 @@ export function currentPlugin(opts: CurrentPluginOptions): Plugin {
           const pageIndex = Math.max(0, Math.min(totalPages - 1, rawIndex));
           const slideTitle = typeof raw.slideTitle === 'string' ? raw.slideTitle : raw.slideId;
           const view = raw.view === 'assets' ? 'assets' : 'slides';
-          const pagePath = path.join(slidesDir, raw.slideId, 'index.tsx').split(path.sep).join('/');
+          const pagePath = normalizePath(path.join(slidesDir, raw.slideId, 'index.tsx'));
 
           if (cached?.slideId !== raw.slideId || cached?.pageIndex !== pageIndex) {
             next.selection = null;

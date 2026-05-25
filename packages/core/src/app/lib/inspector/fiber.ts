@@ -52,13 +52,15 @@ export function findSlideSource(
 
   // Fallback for JSX rendered from imported component files (which the
   // loc-tags plugin doesn't transform).
-  const needle = `/slides/${slideId}/index.tsx`;
+  const needle = `/slides/${slideId}/index.tsx`.replace(/\//g, '[\\\\/]');
+  const needleRe = new RegExp(`${needle}$`);
   let fiber = getFiber(el);
   let anchor: HTMLElement = el;
   while (fiber) {
     const src = getSource(fiber);
     const isHost = fiber.stateNode instanceof HTMLElement;
-    if (src?.fileName?.endsWith(needle) && src.lineNumber && (!opts?.hostOnly || isHost)) {
+    const fileName = src?.fileName;
+    if (fileName && needleRe.test(fileName) && src.lineNumber && (!opts?.hostOnly || isHost)) {
       return {
         line: src.lineNumber,
         column: src.columnNumber ?? 0,

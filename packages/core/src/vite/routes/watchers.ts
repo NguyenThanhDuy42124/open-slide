@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { ViteDevServer } from 'vite';
+import { normalizePath, type ViteDevServer } from 'vite';
 import { SLIDE_ID_RE } from '../../editing/slide-ops.ts';
 import { GLOBAL_SCOPE } from '../../files/assets.ts';
 import type { ApiContext } from './context.ts';
@@ -7,16 +7,21 @@ import type { ApiContext } from './context.ts';
 // Surface folder-manifest and asset-tree mutations as HMR pings so the
 // editor's panels can refresh without a full reload.
 export function registerWatchers(server: ViteDevServer, ctx: ApiContext): void {
-  server.watcher.add(ctx.manifestPath);
+  const manifestPath = normalizePath(ctx.manifestPath);
+  const globalAssetsRoot = normalizePath(ctx.globalAssetsRoot);
+  const slidesRoot = normalizePath(ctx.slidesRoot);
+
+  server.watcher.add(manifestPath);
   server.watcher.on('change', (p) => {
-    if (p === ctx.manifestPath) {
+    if (normalizePath(p) === manifestPath) {
       server.ws.send({ type: 'custom', event: 'open-slide:files-changed' });
     }
   });
 
-  server.watcher.add(ctx.globalAssetsRoot);
-  const onAssetChange = (p: string) => {
-    if (p.startsWith(ctx.globalAssetsRoot + path.sep) || p === ctx.globalAssetsRoot) {
+  server.watcher.add(globalAssetsRoot);
+  const onAssetChange = (rawPath: string) => {
+    const p = normalizePath(rawPath);
+    if (p.startsWith(`${globalAssetsRoot}/`) || p === globalAssetsRoot) {
       server.ws.send({
         type: 'custom',
         event: 'open-slide:assets-changed',
@@ -24,9 +29,9 @@ export function registerWatchers(server: ViteDevServer, ctx: ApiContext): void {
       });
       return;
     }
-    if (!p.startsWith(ctx.slidesRoot + path.sep)) return;
-    const rel = p.slice(ctx.slidesRoot.length + 1);
-    const parts = rel.split(path.sep);
+    if (!p.startsWith(`${slidesRoot}/`)) return;
+    const rel = p.slice(slidesRoot.length + 1);
+    const parts = rel.split('/');
     if (parts.length < 3 || parts[1] !== 'assets') return;
     const slideId = parts[0];
     if (!SLIDE_ID_RE.test(slideId)) return;

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import fg from 'fast-glob';
-import { loadConfigFromFile, type Plugin, type ViteDevServer } from 'vite';
+import { loadConfigFromFile, normalizePath, type Plugin, type ViteDevServer } from 'vite';
 import type { OpenSlideConfig } from '../config.ts';
 
 export type { OpenSlideConfig };
@@ -47,19 +47,19 @@ function resolved(id: string): string {
 }
 
 async function findSlides(userCwd: string, slidesDir: string): Promise<string[]> {
-  const abs = path.resolve(userCwd, slidesDir);
+  const abs = normalizePath(path.resolve(userCwd, slidesDir));
   if (!existsSync(abs)) return [];
   const hits = await fg('*/index.{tsx,jsx,ts,js}', {
     cwd: abs,
     absolute: true,
     onlyFiles: true,
   });
-  return hits.sort();
+  return hits.map((p) => normalizePath(p)).sort();
 }
 
 function toId(absFile: string, slidesRoot: string): string {
-  const rel = path.relative(slidesRoot, absFile);
-  return rel.split(path.sep)[0];
+  const rel = normalizePath(path.relative(slidesRoot, absFile));
+  return rel.split('/')[0];
 }
 
 const META_THEME_RE = /(?:^|[\s,{])theme\s*:\s*['"]([^'"]+)['"]/;
@@ -121,7 +121,7 @@ async function generateSlidesModule(
   const entries = await Promise.all(
     files.map(async (abs) => {
       const id = toId(abs, slidesRoot);
-      const importPath = isDev ? `/@fs/${abs.replace(/^\/+/, '')}` : abs;
+      const importPath = isDev ? `/@fs/${normalizePath(abs).replace(/^\/+/, '')}` : abs;
       const meta = await readSlideMeta(abs);
       return { id, importPath, theme: meta.theme, createdAt: parseCreatedAtMs(meta.createdAt) };
     }),
@@ -178,14 +178,14 @@ ${cases}
 export function openSlidePlugin(opts: OpenSlidePluginOptions): Plugin {
   const { userCwd, config } = opts;
   const slidesDir = config.slidesDir ?? 'slides';
-  const slidesRoot = path.resolve(userCwd, slidesDir);
-  const foldersManifestPath = path.join(slidesRoot, '.folders.json');
+  const slidesRoot = normalizePath(path.resolve(userCwd, slidesDir));
+  const foldersManifestPath = normalizePath(path.join(slidesRoot, '.folders.json'));
 
   let isDev = false;
   const slideIdForEntry = (p: string): string | null => {
-    const rel = path.relative(slidesRoot, p);
+    const rel = normalizePath(path.relative(slidesRoot, p));
     if (rel.startsWith('..') || path.isAbsolute(rel)) return null;
-    const parts = rel.split(path.sep);
+    const parts = rel.split('/');
     if (parts.length !== 2) return null;
     if (!/^index\.(tsx|jsx|ts|js)$/.test(parts[1])) return null;
     return parts[0];

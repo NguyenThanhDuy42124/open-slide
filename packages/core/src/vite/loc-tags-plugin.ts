@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { parse as babelParse } from '@babel/parser';
 import * as t from '@babel/types';
-import type { Plugin } from 'vite';
+import { normalizePath, type Plugin } from 'vite';
 import { walkJsx } from '../editing/babel-walk.ts';
 
 // Inject `data-slide-loc="<line>:<col>"` onto every host JSX element in
@@ -63,7 +63,8 @@ export type LocTagsPluginOptions = {
 };
 
 export function locTagsPlugin(opts: LocTagsPluginOptions): Plugin {
-  const slidesRoot = path.resolve(opts.userCwd, opts.slidesDir ?? 'slides');
+  const slidesRoot = normalizePath(path.resolve(opts.userCwd, opts.slidesDir ?? 'slides'));
+
   return {
     name: 'open-slide:loc-tags',
     apply: 'serve',
@@ -71,12 +72,14 @@ export function locTagsPlugin(opts: LocTagsPluginOptions): Plugin {
     // sees our injected attributes.
     enforce: 'pre',
     transform(code, id) {
-      const filePath = id.split('?')[0];
-      if (!filePath.startsWith(slidesRoot + path.sep)) return null;
+      const filePath = normalizePath(id.split('?')[0]);
+      if (!filePath.startsWith(`${slidesRoot}/`)) return null;
       if (!filePath.endsWith('.tsx')) return null;
       if (filePath.endsWith('.d.ts') || filePath.endsWith('.test.tsx')) return null;
-      const rel = filePath.slice(slidesRoot.length + path.sep.length);
-      if (!rel.includes(path.sep)) return null;
+
+      const rel = filePath.slice(slidesRoot.length + 1);
+      if (!rel.includes('/')) return null;
+
       const next = injectLocTags(code);
       if (next === null) return null;
       return { code: next, map: null };
